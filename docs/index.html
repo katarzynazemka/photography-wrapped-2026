@@ -9,18 +9,23 @@
   <script defer src="site.js"></script>
 </head>
 <body>
-  <header class="masthead shell">
-    <a class="byline" href="#top">Photos by <em>Kaś</em></a>
-    <nav aria-label="Photography Wrapped">
-      <a href="#the-art-of-climbing">The Art of Climbing</a>
-      <a href="#streets-and-cities">Streets and Cities</a>
-      <a href="#point-of-view">Point of View</a>
-      <a href="#into-the-light">Into the Light</a>
-      <a href="#where-the-trail-goes">Where the Trail Goes</a>
-      <a href="#the-year-in-numbers">The Year in Numbers</a>
-      <a href="#best">Best</a>
-      <a href="#honorable-mentions">Honorable Mentions</a>
-    </nav>
+  <header class="masthead">
+    <div class="masthead-inner shell">
+      <a class="byline" href="#top">Photos by <em>Kaś</em></a>
+      <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+        <span class="menu-icon" aria-hidden="true"></span>
+      </button>
+      <nav id="site-menu" aria-label="Photography Wrapped">
+        <a href="#the-art-of-climbing">The Art of Climbing</a>
+        <a href="#streets-and-cities">Streets and Cities</a>
+        <a href="#point-of-view">Point of View</a>
+        <a href="#into-the-light">Into the Light</a>
+        <a href="#where-the-trail-goes">Where the Trail Goes</a>
+        <a href="#the-year-in-numbers">The Year in Numbers</a>
+        <a href="#best">Best</a>
+        <a href="#honorable-mentions">Honorable Mentions</a>
+      </nav>
+    </div>
   </header>
 
   <main>
@@ -514,6 +519,13 @@
   </footer>
 
   <dialog class="photo-viewer" id="photo-viewer" aria-label="Enlarged photograph">
+    <div class="viewer-stage">
+      <button class="viewer-caption-toggle" type="button" aria-label="Photo description" aria-expanded="false" aria-controls="viewer-caption"></button>
+      <div class="viewer-caption" id="viewer-caption" hidden>
+        <h2></h2>
+        <p></p>
+      </div>
+    </div>
     <form method="dialog">
       <button type="submit" aria-label="Close enlarged photograph" autofocus>×</button>
     </form>

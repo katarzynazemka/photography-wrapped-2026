@@ -8,12 +8,58 @@ function redirectPreviousLink() {
 redirectPreviousLink();
 window.addEventListener('hashchange', redirectPreviousLink);
 
+const masthead = document.querySelector('.masthead');
+const menuToggle = masthead.querySelector('.menu-toggle');
+const siteMenu = masthead.querySelector('#site-menu');
+
+function isMenuOpen() {
+  return menuToggle.getAttribute('aria-expanded') === 'true';
+}
+
+function setMenuOpen(open) {
+  menuToggle.setAttribute('aria-expanded', String(open));
+}
+
+menuToggle.addEventListener('click', () => setMenuOpen(!isMenuOpen()));
+siteMenu.addEventListener('click', (event) => {
+  if (event.target.closest('a')) setMenuOpen(false);
+});
+document.addEventListener('click', (event) => {
+  if (isMenuOpen() && !masthead.contains(event.target)) setMenuOpen(false);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && isMenuOpen()) {
+    setMenuOpen(false);
+    menuToggle.focus();
+  }
+});
+masthead.dataset.menuReady = '';
+
+if ('ResizeObserver' in window) {
+  new ResizeObserver(() => {
+    const height = masthead.getBoundingClientRect().height;
+    document.documentElement.style.setProperty('--masthead-clearance', `${height}px`);
+  }).observe(masthead);
+}
+
 const viewer = document.querySelector('#photo-viewer');
 
 if (typeof viewer.showModal === 'function') {
+  const stage = viewer.querySelector('.viewer-stage');
+  const caption = viewer.querySelector('.viewer-caption');
+  const captionToggle = viewer.querySelector('.viewer-caption-toggle');
+  const captionTitle = caption.querySelector('h2');
+  const captionText = caption.querySelector('p');
   const viewerImage = new Image();
-  viewer.prepend(viewerImage);
+  stage.prepend(viewerImage);
   let activePhoto;
+
+  function setCaptionOpen(open) {
+    caption.hidden = !open;
+    captionToggle.setAttribute('aria-expanded', String(open));
+  }
+
+  captionToggle.addEventListener('click', () => setCaptionOpen(caption.hidden));
 
   for (const link of document.querySelectorAll('.photo-link')) {
     link.setAttribute('aria-haspopup', 'dialog');
@@ -23,6 +69,11 @@ if (typeof viewer.showModal === 'function') {
       event.preventDefault();
       activePhoto = link;
       const thumbnail = link.querySelector('img');
+      const sourceCaption = link.closest('figure').querySelector('figcaption');
+      stage.style.setProperty('--photo-ratio', thumbnail.getAttribute('width') / thumbnail.getAttribute('height'));
+      captionTitle.textContent = sourceCaption.querySelector('h3').textContent;
+      captionText.textContent = sourceCaption.querySelector('p:not(.distinction)').textContent;
+      setCaptionOpen(false);
       viewerImage.alt = thumbnail.alt;
       viewerImage.src = link.href;
       viewer.showModal();

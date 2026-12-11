@@ -15,6 +15,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+html { scroll-padding-block-start: var(--masthead-clearance, 4rem); }
+
 body {
   margin: 0;
   background: var(--paper);
@@ -31,7 +33,7 @@ section[id] { scroll-margin-block-start: 1.75rem; }
 
 .shell { width: min(100% - 2 * var(--margin), 80rem); margin-inline: auto; }
 
-.masthead, .footer {
+.masthead-inner, .footer {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -40,10 +42,50 @@ section[id] { scroll-margin-block-start: 1.75rem; }
   padding-block: 1rem;
 }
 
-.masthead { border-bottom: 1px solid var(--line); }
-.masthead nav { display: flex; flex-wrap: wrap; gap: .4rem clamp(.9rem, 2vw, 1.6rem); }
+.masthead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.masthead-inner { align-items: center; flex-wrap: nowrap; gap: .25rem 1.4rem; padding-block: .55rem; }
+.masthead nav {
+  display: flex;
+  min-width: 0;
+  gap: clamp(.85rem, 1.5vw, 1.4rem);
+  overflow-x: auto;
+  padding: .35rem .25rem;
+  scrollbar-width: thin;
+}
+.masthead nav a { white-space: nowrap; }
+.masthead nav a:focus-visible { outline-offset: 2px; }
 .masthead nav, .footer { font-size: .9rem; }
-.byline { color: var(--title); font: 1.55rem/1.2 var(--serif); text-decoration: none; }
+.byline { color: var(--title); font: 1.55rem/1.2 var(--serif); text-decoration: none; white-space: nowrap; }
+.menu-toggle {
+  display: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--title);
+  cursor: pointer;
+}
+.menu-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.menu-icon, .menu-icon::before, .menu-icon::after {
+  width: 1.2rem;
+  height: 2px;
+  background: currentColor;
+}
+.menu-icon { position: relative; }
+.menu-icon::before, .menu-icon::after { content: ""; position: absolute; inset: 0; }
+.menu-icon::before { transform: translateY(-6px); }
+.menu-icon::after { transform: translateY(6px); }
+.menu-toggle[aria-expanded="true"] .menu-icon { background: transparent; }
+.menu-toggle[aria-expanded="true"] .menu-icon::before { transform: rotate(45deg); }
+.menu-toggle[aria-expanded="true"] .menu-icon::after { transform: rotate(-45deg); }
 
 .cover {
   display: grid;
@@ -136,6 +178,32 @@ h3 { font-size: clamp(1.45rem, 2.6vw, 2.3rem); line-height: 1.12; letter-spacing
 .footer { padding-block: 1.5rem; }
 
 @media (max-width: 48rem) {
+  html { scroll-padding-block-start: var(--masthead-clearance, 4rem); }
+  .masthead-inner { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .byline { justify-self: start; font-size: 1.3rem; }
+  .masthead[data-menu-ready] .masthead-inner { grid-template-columns: minmax(0, 1fr) auto; }
+  .masthead[data-menu-ready] .menu-toggle { display: grid; }
+  .masthead[data-menu-ready] nav {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - var(--masthead-clearance, 4rem));
+    padding: .3rem var(--margin) .7rem;
+    overflow: auto;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 8px 20px rgb(32 56 80 / 9%);
+  }
+  .masthead[data-menu-ready] .menu-toggle[aria-expanded="true"] + nav { display: block; }
+  .masthead[data-menu-ready] nav a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-block: .35rem;
+    white-space: normal;
+    text-decoration: none;
+  }
+  .masthead[data-menu-ready] nav a + a { border-top: 1px solid var(--line); }
   .cover, .pair, .split, .triptych, .award-grid, .award-feature:last-child {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -202,6 +270,7 @@ h3 { font-size: clamp(1.45rem, 2.6vw, 2.3rem); line-height: 1.12; letter-spacing
 
 html:has(.photo-viewer[open]) { overflow: hidden; }
 .photo-viewer {
+  --viewer-gutter: clamp(.5rem, 1.5vh, 1rem);
   position: fixed;
   inset: 0;
   width: 100%;
@@ -210,19 +279,21 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   max-width: none;
   max-height: none;
   margin: 0;
-  padding: clamp(.5rem, 1.5vh, 1rem) 0;
+  padding: var(--viewer-gutter) 0;
   border: 0;
   overflow: hidden;
   background: transparent;
 }
+.photo-viewer[open] { display: grid; place-items: center; }
 .photo-viewer::backdrop { background: rgb(30 30 30 / 94%); backdrop-filter: grayscale(1); }
 .photo-viewer form {
   position: absolute;
+  z-index: 2;
   top: max(.75rem, env(safe-area-inset-top));
   right: max(.75rem, env(safe-area-inset-right));
   margin: 0;
 }
-.photo-viewer button {
+.photo-viewer form button {
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -235,9 +306,40 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   cursor: pointer;
   font: 2rem/1 var(--sans);
 }
-.photo-viewer button:hover { background: #181818; }
-.photo-viewer button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
-.photo-viewer img { width: 100%; height: 100%; object-fit: contain; }
+.photo-viewer form button:hover { background: #181818; }
+.photo-viewer form button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.viewer-stage {
+  position: relative;
+  width: min(100%, calc((100vh - 2 * var(--viewer-gutter)) * var(--photo-ratio, 1)));
+  width: min(100%, calc((100dvh - 2 * var(--viewer-gutter)) * var(--photo-ratio, 1)));
+  aspect-ratio: var(--photo-ratio, 1);
+}
+.viewer-stage img { width: 100%; height: 100%; object-fit: contain; }
+.viewer-caption, .viewer-caption-toggle { display: none; }
+
+@media (width > 48rem) {
+  .viewer-caption-toggle {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .viewer-caption-toggle:focus-visible { outline: 2px solid white; outline-offset: -5px; }
+  .viewer-caption:not([hidden]) {
+    display: block;
+    position: absolute;
+    inset: auto 0 0;
+    max-height: 75%;
+    overflow: auto;
+    padding: clamp(1rem, 2.5vw, 2rem);
+    background: rgb(24 24 24 / 88%);
+    color: white;
+  }
+  .viewer-caption h2 { color: inherit; font-size: clamp(1.45rem, 3vw, 2.35rem); }
+  .viewer-caption p { max-width: 65ch; margin-top: .5rem; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .in-view:not(.photo-link) { animation: arrival .55s ease-out; }
